@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+  <head>
+    <style></style>
+  </head>
+  <body>
+    <h2>SVG text Element</h2>
+    <svg id="mySvg" height="100" width="200" xmlns="http://www.w3.org/2000/svg">
+      <text x="5" y="15" fill="red" id="test">
+        I love adsfadsfdsfsadfdf SVGdfdfdsfsdfdsfsdf! sdfsdfdsf
+      </text>
+      Sorry, your browser does not support inline SVG.
+    </svg>
+
+    <script>
+      function wrapSvgText(textEl, maxWidth) {
+        const x = parseFloat(textEl.getAttribute("x") || "0");
+        const y = parseFloat(textEl.getAttribute("y") || "0");
+        const text = textEl.textContent;
+        const fontSize = window.getComputedStyle(textEl).fontSize || "16px";
+        const fontFamily =
+          window.getComputedStyle(textEl).fontFamily || "sans-serif";
+
+        // Use canvas to measure text width accurately
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        ctx.font = `${fontSize} ${fontFamily}`;
+
+        // Split text into words
+        const words = text.split(" ");
+        const lines = [];
+        let currentLine = "";
+
+        for (const word of words) {
+          const testLine = currentLine ? `${currentLine} ${word}` : word;
+          const measured = ctx.measureText(testLine).width;
+
+          if (measured > maxWidth && currentLine) {
+            lines.push(currentLine);
+            currentLine = word;
+          } else {
+            currentLine = testLine;
+          }
+        }
+        if (currentLine) lines.push(currentLine);
+
+        // Clear existing content
+        textEl.textContent = "";
+
+        // Build tspans
+        const lineHeight = parseFloat(fontSize) * 1.4;
+        lines.forEach((line, i) => {
+          const tspan = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "tspan",
+          );
+          tspan.setAttribute("x", x);
+          tspan.setAttribute("y", i === 0 ? y : y + i * lineHeight);
+          tspan.textContent = line;
+          textEl.appendChild(tspan);
+        });
+
+        // Adjust SVG height to fit all lines
+        const svg = textEl.closest("svg");
+        if (svg) {
+          svg.setAttribute("height", y + lines.length * lineHeight);
+        }
+      }
+
+      // Run after DOM is ready
+      const textEl = document.getElementById("test");
+      wrapSvgText(textEl, 190); // 190px max width (SVG width 200 minus x=5 padding)
+    </script>
+  </body>
+</html>

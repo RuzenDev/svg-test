@@ -1,0 +1,8 @@
+function getLines(ctx, text, maxWidth) { const paragraphs = text.split('\n');
+const lines = []; for (const paragraph of paragraphs) { const trimmed =
+paragraph.trim(); // Empty line = preserve as blank line if (!trimmed) {
+lines.push(''); continue; } const words = trimmed.split(' '); let currentLine =
+''; for (const word of words) { const testLine = currentLine ? `${currentLine}
+${word}` : word; if (ctx.measureText(testLine).width > maxWidth && currentLine)
+{ lines.push(currentLine); currentLine = word; } else { currentLine = testLine;
+} } if (currentLine) lines.push(currentLine); } return lines; }

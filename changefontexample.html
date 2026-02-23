@@ -1,0 +1,93 @@
+<!doctype html>
+<html>
+  <head>
+    <style></style>
+  </head>
+  <body>
+    <h2>SVG text Element</h2>
+    <svg id="mySvg" height="100" width="200" xmlns="http://www.w3.org/2000/svg">
+      <text x="5" y="15" fill="red" id="test">
+        I love adsfadsfdsfsadfdf SVGdfdfdsfsdfdsfsdf! sdfsdfdsf
+      </text>
+      Sorry, your browser does not support inline SVG.
+    </svg>
+
+    <script>
+      function getLines(ctx, text, maxWidth) {
+        const words = text.split(" ");
+        const lines = [];
+        let currentLine = "";
+
+        for (const word of words) {
+          const testLine = currentLine ? `${currentLine} ${word}` : word;
+          if (ctx.measureText(testLine).width > maxWidth && currentLine) {
+            lines.push(currentLine);
+            currentLine = word;
+          } else {
+            currentLine = testLine;
+          }
+        }
+        if (currentLine) lines.push(currentLine);
+        return lines;
+      }
+
+      function wrapSvgText(textEl, maxWidth, maxHeight, minFontSize = 6) {
+        const x = parseFloat(textEl.getAttribute("x") || "0");
+        const y = parseFloat(textEl.getAttribute("y") || "0");
+        const originalText = textEl.textContent;
+        const fontFamily =
+          window.getComputedStyle(textEl).fontFamily || "sans-serif";
+        let fontSize =
+          parseFloat(window.getComputedStyle(textEl).fontSize) || 16;
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        let lines = [];
+
+        // Reduce font size until text fits within maxHeight
+        while (fontSize >= minFontSize) {
+          ctx.font = `${fontSize}px ${fontFamily}`;
+          const lineHeight = fontSize * 1.4;
+          lines = getLines(ctx, originalText, maxWidth);
+          const totalHeight = lines.length * lineHeight;
+
+          if (totalHeight <= maxHeight) break;
+
+          fontSize -= 0.5;
+        }
+
+        const lineHeight = fontSize * 1.4;
+
+        // Apply font size to element
+        textEl.setAttribute("font-size", fontSize);
+
+        // Clear existing content
+        textEl.textContent = "";
+
+        // Build tspans
+        lines.forEach((line, i) => {
+          const tspan = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "tspan",
+          );
+          tspan.setAttribute("x", x);
+          tspan.setAttribute("y", y + i * lineHeight);
+          tspan.textContent = line;
+          textEl.appendChild(tspan);
+        });
+
+        // Adjust SVG height
+        const svg = textEl.closest("svg");
+        if (svg) {
+          svg.setAttribute("height", y + lines.length * lineHeight);
+        }
+
+        console.log(`Final font size: ${fontSize}px, lines: ${lines.length}`);
+      }
+
+      const textEl = document.getElementById("test");
+      wrapSvgText(textEl, 190, 60); // maxWidth=190, maxHeight=60
+    </script>
+  </body>
+</html>
